@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from .items import items
 
 
 app = FastAPI(
@@ -7,10 +8,18 @@ app = FastAPI(
     version="1.0.0"
 )
 
-@app.get("/")
-def root():
-    return {"message": "Welcome to Catalog Service"}
-
 @app.get("/health")
 def health_check():
-    return {"status": "healthy"}
+    return {"status": "OK"}
+
+
+@app.get("/items")
+def get_items():
+    return list(items.values())
+
+@app.get("/items/{item_id}")
+def get_item(item_id: int):
+    item = items.get(item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return item

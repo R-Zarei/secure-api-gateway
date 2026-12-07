@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# Environment Variables
+.env
+
+# PyCharm
+.idea/
+
+# Test and Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# SQLite
+*.sqlite3
