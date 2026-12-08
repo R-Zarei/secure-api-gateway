@@ -147,3 +147,19 @@ SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
 }
+
+
+# URLs
+from os import getenv
+
+CATALOG_SERVICE_URL = getenv(
+    'CATALOG_SERVICE_URL',
+    'http://127.0.0.1:8001'
+)
+
+OPS_SERVICE_URL = getenv(
+    'OPS_SERVICE_URL',
+    'http://127.0.0.1:8002'
+)
+
+PROXY_TIMEOUT = 3.0

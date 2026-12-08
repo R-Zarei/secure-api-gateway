@@ -14,7 +14,7 @@ class IsCatalogUser(BasePermission):
 
 class IsOperatorUser(BasePermission):
     """
-    Jost Operator users access to Catalog.
+    Jost Operator users access to Operator.
     """
 
     message = 'You dont have permission to access operator'
