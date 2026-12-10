@@ -1,11 +1,21 @@
 import httpx
+from uuid import uuid4
 from django.conf import settings
 from django.http import HttpResponse
 
 
+MAX_BODY_SIZE = 1024 * 1024 # 1 MB
+
+
 def forward_request(request, target_url):
 
-    headers = {}
+    # Check request body size
+    if len(request.body) > MAX_BODY_SIZE:
+        return HttpResponse('Request payload too large', status=413)
+
+    request_id = str(uuid4())
+
+    headers = {'X-Request-Id': request_id}
 
     if 'Accept' in request.headers:
         headers['Accept'] = request.headers['Accept']
@@ -44,5 +54,7 @@ def forward_request(request, target_url):
     for header in allowed_response_headers:
         if header in upstream_response.headers:
             response[header] = upstream_response.headers[header]
+
+    response["X-Request-Id"] = request_id
 
     return response

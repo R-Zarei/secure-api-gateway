@@ -37,4 +37,13 @@ class OperationsJobsProxyView(APIView):
     def post(self, request):
         return forward_request(request, self.target_url)
 
+    def put(self, request):
+        return forward_request(request, self.target_url)
+
+    def patch(self, request):
+        return forward_request(request, self.target_url)
+
+    def delete(self, request):
+        return forward_request(request, self.target_url)
+
 

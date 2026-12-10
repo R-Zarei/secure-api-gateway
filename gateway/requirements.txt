@@ -12,3 +12,4 @@ PyJWT==2.15.1
 redis==8.2.0
 sqlparse==0.6.1
 typing_extensions==4.16.0
+gunicorn==23.0.0

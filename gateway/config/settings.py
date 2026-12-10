@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+from os import getenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,13 +21,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-_cw$eq$qi#sgs3eonmb-&fb4xv(1!$qc_v^a-36)*kq$xe2ok!'
+#SECRET_KEY = 'django-insecure-_cw$eq$qi#sgs3eonmb-&fb4xv(1!$qc_v^a-36)*kq$xe2ok!'
+SECRET_KEY = getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise ValueError("SECRET_KEY environment variable is not set.")
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+#DEBUG = True
+DEBUG = getenv("DEBUG", "False").lower() == "true"
 
-ALLOWED_HOSTS = []
 
+ALLOWED_HOSTS = getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
 
 # Application definition
 
@@ -80,7 +86,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': BASE_DIR / 'data' / 'db.sqlite3',
     }
 }
 
@@ -150,16 +156,11 @@ SIMPLE_JWT = {
 
 
 # URLs
-from os import getenv
 
-CATALOG_SERVICE_URL = getenv(
-    'CATALOG_SERVICE_URL',
-    'http://127.0.0.1:8001'
-)
+CATALOG_SERVICE_URL = getenv("CATALOG_SERVICE_URL", "http://catalog-service:8001")
 
-OPS_SERVICE_URL = getenv(
-    'OPS_SERVICE_URL',
-    'http://127.0.0.1:8002'
-)
+OPS_SERVICE_URL = getenv("OPS_SERVICE_URL", "http://ops-service:8002")
 
-PROXY_TIMEOUT = 3.0
+PROXY_TIMEOUT = float(getenv("PROXY_TIMEOUT", "3.0"))
+
+REDIS_URL = getenv("REDIS_URL", "redis://redis:6379/0")
