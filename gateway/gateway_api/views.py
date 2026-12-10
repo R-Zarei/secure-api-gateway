@@ -3,10 +3,14 @@ from rest_framework.permissions import IsAuthenticated
 from .permissions import IsCatalogUser, IsOperatorUser
 from django.conf import settings
 from .proxy import forward_request
+from .throttles import UserServiceRateThrottle
 
 
 class CatalogItemsProxyView(APIView):
     permission_classes = [IsAuthenticated, IsCatalogUser]
+
+    throttle_classes = [UserServiceRateThrottle]
+    rate_limit_service = "catalog"
 
     def get(self, request):
 
@@ -18,6 +22,9 @@ class CatalogItemsProxyView(APIView):
 class CatalogItemDetailProxyView(APIView):
     permission_classes = [IsAuthenticated, IsCatalogUser]
 
+    throttle_classes = [UserServiceRateThrottle]
+    rate_limit_service = "catalog"
+
     def get(self, request, item_id):
 
         # Read destination url from server-side settings
@@ -27,6 +34,9 @@ class CatalogItemDetailProxyView(APIView):
 
 class OperationsJobsProxyView(APIView):
     permission_classes = [IsAuthenticated, IsOperatorUser]
+
+    throttle_classes = [UserServiceRateThrottle]
+    rate_limit_service = "operations"
 
     # Read destination url from server-side settings
     target_url = f'{settings.OPS_SERVICE_URL}/jobs'
