@@ -6,7 +6,37 @@ from .proxy import forward_request
 from .throttles import UserServiceRateThrottle
 
 
-class CatalogItemsProxyView(APIView):
+# Overriding finalize_response method of APIView class
+class GatewayAPIView(APIView):
+
+    def finalize_response(self, request, response, *args, **kwargs):
+
+        # extract Django-response from DRF-response
+        django_request = request._request
+
+        user = request.user
+
+        if user and user.is_authenticated:
+            django_request.audit_user_id = user.pk
+
+        # get for service name form view classes.
+        django_request.audit_service = getattr(
+            self,
+            "rate_limit_service",
+            "unknown"
+        )
+
+        # After custom modifications, let the parent handle rendering and headers
+        return super().finalize_response(
+            request,
+            response,
+            *args,
+            **kwargs
+        )
+
+
+
+class CatalogItemsProxyView(GatewayAPIView):
     permission_classes = [IsAuthenticated, IsCatalogUser]
 
     throttle_classes = [UserServiceRateThrottle]
@@ -19,7 +49,7 @@ class CatalogItemsProxyView(APIView):
         return forward_request(request, target_url)
 
 
-class CatalogItemDetailProxyView(APIView):
+class CatalogItemDetailProxyView(GatewayAPIView):
     permission_classes = [IsAuthenticated, IsCatalogUser]
 
     throttle_classes = [UserServiceRateThrottle]
@@ -32,7 +62,7 @@ class CatalogItemDetailProxyView(APIView):
         return forward_request(request, target_url)
 
 
-class OperationsJobsProxyView(APIView):
+class OperationsJobsProxyView(GatewayAPIView):
     permission_classes = [IsAuthenticated, IsOperatorUser]
 
     throttle_classes = [UserServiceRateThrottle]

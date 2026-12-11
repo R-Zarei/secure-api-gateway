@@ -51,6 +51,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # my middleware
+    'gateway_api.middleware.AuditLoggingMiddleware',
+
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -155,8 +158,7 @@ SIMPLE_JWT = {
 }
 
 
-# URLs
-
+# set URLs and Timeout form envs
 CATALOG_SERVICE_URL = getenv("CATALOG_SERVICE_URL", "http://catalog-service:8001")
 
 OPS_SERVICE_URL = getenv("OPS_SERVICE_URL", "http://ops-service:8002")
@@ -164,3 +166,31 @@ OPS_SERVICE_URL = getenv("OPS_SERVICE_URL", "http://ops-service:8002")
 PROXY_TIMEOUT = float(getenv("PROXY_TIMEOUT", "3.0"))
 
 REDIS_URL = getenv("REDIS_URL", "redis://redis:6379/0")
+
+
+# loging settings
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+
+    "formatters": {
+        "audit_json": {
+            "format": "%(message)s",
+        },
+    },
+
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "audit_json",
+        },
+    },
+
+    "loggers": {
+        "gateway.audit": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}
