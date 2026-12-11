@@ -2,6 +2,8 @@ import json
 import logging
 import time
 from uuid import uuid4
+from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
+
 
 logger = logging.getLogger("gateway.audit")
 
@@ -22,6 +24,31 @@ class AuditLoggingMiddleware:
 
         # End of request ----------------
 
+        # Identify successful authentication requests and extract the user's ID
+        # from the access token issued by SimpleJWT.
+        if request.path == "/auth/token/":
+            request.audit_service = "authentication"
+            if response.status_code == 200:
+                try:
+                    access_token = response.data["access"]
+                    token = AccessToken(access_token)
+                    request.audit_user_id = token["user_id"]
+                except Exception:
+                    pass
+
+        # Identify successful token refresh requests and extract the user's ID
+        # from the validated refresh token sent by the client.
+        elif request.path == "/auth/token/refresh/":
+            request.audit_service = "refresh_token"
+            if response.status_code == 200:
+                try:
+                    data = json.loads(request.body)
+                    refresh_token = data.get("refresh")
+
+                    token = RefreshToken(refresh_token)
+                    request.audit_user_id = token["user_id"]
+                except Exception:
+                    pass
 
         # duration of handling request.
         duration = (

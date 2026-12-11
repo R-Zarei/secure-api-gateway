@@ -36,9 +36,7 @@ class Command(BaseCommand):
             group = user_data["group"]
 
             if not password:
-                raise CommandError(
-                    f"Password for {username} is not configured."
-                )
+                raise CommandError(f"Password for {username} is not configured.")
 
             user, created = User.objects.get_or_create(
                 username=username,
@@ -48,23 +46,13 @@ class Command(BaseCommand):
             if created:
                 user.set_password(password)
                 user.save()
+                self.stdout.write(self.style.SUCCESS(f"User {username} created."))
 
-                self.stdout.write(
-                    self.style.SUCCESS(f"User {username} created.")
-                )
             else:
-                self.stdout.write(
-                    f"User {username} already exists."
-                )
+                self.stdout.write(f"User {username} already exists.")
 
             user.groups.add(group)
 
-            self.stdout.write(
-                self.style.SUCCESS(
-                    f"User {username} assigned to {group.name}."
-                )
-            )
+            self.stdout.write(self.style.SUCCESS(f"User {username} assigned to {group.name}."))
 
-        self.stdout.write(
-            self.style.SUCCESS("Bootstrap completed successfully.")
-        )
+        self.stdout.write(self.style.SUCCESS("Bootstrap completed successfully."))
