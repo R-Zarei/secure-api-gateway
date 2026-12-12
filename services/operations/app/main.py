@@ -1,4 +1,6 @@
-from fastapi import FastAPI, status
+import time
+import json
+from fastapi import FastAPI, status, Request
 from pydantic import BaseModel
 
 
@@ -41,3 +43,39 @@ def create_job(job: CreateJob):
     )
     jobs.append(new_job)
     return new_job
+
+# Test endpoint for timeout error 504
+@app.get("/test/slow")
+def slow():
+    time.sleep(5)
+    return {"status": "finished"}
+
+
+# Test endpoint for request forwarding
+@app.post("/test/echo")
+async def echo(request: Request):
+
+    body = await request.body()
+
+    try:
+        body = json.loads(body) if body else None
+    except json.JSONDecodeError:
+        body = body.decode("utf-8", errors="replace")
+
+    return {
+        "method": request.method,
+        "path": request.url.path,
+        "query": dict(request.query_params),
+        "body": body,
+        "headers": {
+            key: value
+            for key, value in request.headers.items()
+            if key.lower() in [
+                "content-type",
+                "x-request-id",
+                "authorization",
+                "cookie",
+                "x-forwarded-for",
+            ]
+        },
+    }

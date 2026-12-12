@@ -87,3 +87,22 @@ class OperationsJobsProxyView(GatewayAPIView):
         return forward_request(request, self.target_url)
 
 
+# views for request to test endpoint in operation servers for test 504 error and filter heders.
+class OperationsTestEchoProxyView(GatewayAPIView):
+    permission_classes = [IsAuthenticated, IsOperatorUser]
+    throttle_classes = [UserServiceRateThrottle]
+    rate_limit_service = "operations"
+
+    def post(self, request):
+        target_url = f'{settings.OPS_SERVICE_URL}/test/echo'
+        return forward_request(request, target_url)
+
+
+class OperationsTestSlowProxyView(GatewayAPIView):
+    permission_classes = [IsAuthenticated, IsOperatorUser]
+    throttle_classes = [UserServiceRateThrottle]
+    rate_limit_service = "operations"
+
+    def get(self, request):
+        target_url = f'{settings.OPS_SERVICE_URL}/test/slow'
+        return forward_request(request, target_url)
